@@ -1,0 +1,82 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}KigaliWacu | Independent News{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Latest news from Rwanda, Africa and around the world.{% endblock %}">
+  <link rel="canonical" href="{{ SITE_URL }}{{ request.path }}">
+  <meta property="og:site_name" content="{{ SITE_NAME }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}KigaliWacu Newsroom{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Latest news from Rwanda, Africa and around the world.{% endblock %}">
+  <meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+  {% block og_image %}{% endblock %}
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="topline">
+    <div class="container top-inner">
+      <span>Independent journalism · Kigali, Rwanda</span>
+      <span>{% now "l, d F Y" %}</span>
+    </div>
+  </div>
+  <div class="container masthead">
+    <a class="brand" href="{% url 'home' %}" aria-label="KigaliWacu home">
+      <span class="brand-mark" aria-hidden="true">K</span><span>KIGALIWACU<small>NEWSROOM</small></span>
+    </a>
+    <form class="search-form" action="{% url 'search' %}" method="get" role="search">
+      <input name="q" type="search" placeholder="Search the news..." aria-label="Search the news" maxlength="100" value="{{ query|default:'' }}">
+      <button type="submit" aria-label="Search">⌕</button>
+    </form>
+  </div>
+  <nav class="nav" aria-label="Sections">
+    <div class="container nav-inner">
+      <a href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} class="active" aria-current="page"{% endif %}>Home</a>
+      {% for nav_category in nav_categories %}
+        <a href="{{ nav_category.get_absolute_url }}"{% if category and category.pk == nav_category.pk %} class="active" aria-current="page"{% endif %}>{{ nav_category.name }}</a>
+      {% endfor %}
+    </div>
+  </nav>
+</header>
+
+<main id="main" class="container main-content">
+  {% if messages %}
+    <div class="messages" role="status">
+      {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand footer-brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">K</span><span>KIGALIWACU<small>NEWSROOM</small></span></a>
+      <p>Clear reporting. Informed communities.</p>
+    </div>
+    <div>
+      <h3>Explore</h3>
+      <a href="{% url 'home' %}">Latest news</a>
+      {% for nav_category in nav_categories|slice:":4" %}<a href="{{ nav_category.get_absolute_url }}">{{ nav_category.name }}</a>{% endfor %}
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Editorial dashboard</a>{% endif %}
+    </div>
+    <div>
+      <h3>Newsletter</h3>
+      <p>Get the latest headlines in your inbox.</p>
+      <form action="{% url 'subscribe' %}" method="post" class="newsletter-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <input type="email" name="email" placeholder="Email address" aria-label="Email address" autocomplete="email" maxlength="254" required>
+        <button type="submit">Subscribe</button>
+      </form>
+    </div>
+  </div>
+  <div class="container copyright">© {% now "Y" %} KigaliWacu Newsroom. All rights reserved.</div>
+</footer>
+</body>
+</html>

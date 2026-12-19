@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page not found | KigaliWacu{% endblock %}
+{% block content %}
+<div class="notice-page">
+  <span class="eyebrow">ERROR 404</span>
+  <h1>We couldn't find that page.</h1>
+  <p>The story may have been moved or unpublished. Try searching, or head back to the latest news.</p>
+  <a class="button" href="{% url 'home' %}">Latest news</a>
+</div>
+{% endblock %}

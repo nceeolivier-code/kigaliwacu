@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Newsletter | KigaliWacu{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="notice-page">
+  <span class="eyebrow">NEWSLETTER</span>
+  {% if done %}
+    <h1>You're unsubscribed.</h1>
+    <p>{{ subscriber.email }} will no longer receive the KigaliWacu newsletter.</p>
+    <a class="button" href="{% url 'home' %}">Back to the news</a>
+  {% elif not subscriber.is_active %}
+    <h1>Already unsubscribed.</h1>
+    <p>{{ subscriber.email }} isn't receiving the newsletter.</p>
+    <a class="button" href="{% url 'home' %}">Back to the news</a>
+  {% else %}
+    <h1>Unsubscribe?</h1>
+    <p>Stop sending the KigaliWacu newsletter to {{ subscriber.email }}.</p>
+    <form method="post">{% csrf_token %}<button class="button" type="submit">Unsubscribe</button></form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+<article class="article-card">
+  <a class="card-image" href="{{ article.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% if article.image %}<img src="{{ article.image.url }}" alt="" loading="lazy">{% else %}<div class="image-placeholder">KIGALIWACU</div>{% endif %}
+  </a>
+  <div class="card-content">
+    {% if show_category|default_if_none:True %}<span class="category-label">{{ article.category.name }}</span>{% endif %}
+    <h3><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h3>
+    <p>{{ article.summary|truncatechars:140 }}</p>
+    <small><time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"d M Y" }}</time> · {{ article.reading_minutes }} min read</small>
+  </div>
+</article>

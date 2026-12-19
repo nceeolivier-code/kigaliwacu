@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ article.seo_title|default:article.title }} | KigaliWacu{% endblock %}
+{% block meta_description %}{{ article.seo_description|default:article.summary }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ article.title }}{% endblock %}
+{% block og_description %}{{ article.seo_description|default:article.summary }}{% endblock %}
+{% block og_image %}{% if article.image %}<meta property="og:image" content="{{ SITE_URL }}{{ article.image.url }}">{% endif %}{% endblock %}
+{% block extra_head %}
+<meta property="article:published_time" content="{{ article.published_at|date:'c' }}">
+<meta property="article:section" content="{{ article.category.name }}">
+{% endblock %}
+{% block content %}
+<div class="article-page">
+  <article class="story">
+    <a class="back-link" href="{{ article.category.get_absolute_url }}">← More in {{ article.category.name }}</a>
+    <a class="category-label" href="{{ article.category.get_absolute_url }}">{{ article.category.name }}</a>
+    <h1>{{ article.title }}</h1>
+    <p class="story-summary">{{ article.summary }}</p>
+    <div class="story-meta">
+      By <strong>{{ article.author_name }}</strong> ·
+      <time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"d F Y, H:i" }}</time> ·
+      {{ article.reading_minutes }} min read
+    </div>
+    {% if article.image %}
+      <figure class="story-figure">
+        <img src="{{ article.image.url }}" alt="{{ article.image_caption|default:article.title }}">
+        {% if article.image_caption %}<figcaption>{{ article.image_caption }}</figcaption>{% endif %}
+      </figure>
+    {% endif %}
+    <div class="story-body">{{ article.body|linebreaks }}</div>
+    <div class="share-row">
+      <strong>Share this story</strong>
+      {% with share_url=SITE_URL|add:article.get_absolute_url %}
+        <a href="https://wa.me/?text={{ article.title|urlencode }}%20{{ share_url|urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="https://twitter.com/intent/tweet?text={{ article.title|urlencode }}&amp;url={{ share_url|urlencode }}" target="_blank" rel="noopener">X</a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode }}" target="_blank" rel="noopener">Facebook</a>
+      {% endwith %}
+      <button type="button" data-copy-link>Copy link</button>
+    </div>
+  </article>
+  <aside class="sidebar story-sidebar" aria-labelledby="related-heading">
+    <div class="section-title"><h2 id="related-heading">Related stories</h2></div>
+    {% for item in related %}
+      <a class="popular-item" href="{{ item.get_absolute_url }}"><span><strong>{{ item.title }}</strong><small>{{ item.published_at|date:"d M Y" }}</small></span></a>
+    {% empty %}
+      <p class="muted">More stories coming soon.</p>
+    {% endfor %}
+  </aside>
+</div>
+<script>
+  document.querySelectorAll("[data-copy-link]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (!navigator.clipboard) { return; }
+      navigator.clipboard.writeText(window.location.href).then(function () {
+        button.textContent = "Link copied";
+        setTimeout(function () { button.textContent = "Copy link"; }, 2000);
+      });
+    });
+  });
+</script>
+{% endblock %}

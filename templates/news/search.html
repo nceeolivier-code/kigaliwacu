@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if query %}“{{ query }}” – {% endif %}Search | KigaliWacu{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="section-heading compact">
+  <span class="eyebrow">SEARCH THE NEWSROOM</span>
+  <h1>Search results</h1>
+  <p>{% if query %}Results for “{{ query }}”{% else %}Enter a keyword to find a story.{% endif %}</p>
+</div>
+{% if page_obj %}
+  <p class="result-count">{{ page_obj.paginator.count }} stor{{ page_obj.paginator.count|pluralize:"y,ies" }} found</p>
+  <div class="article-grid category-grid">
+    {% for article in page_obj %}{% include "partials/article_card.html" %}{% empty %}<p class="muted">No matching articles found. Try a different word.</p>{% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+{% endif %}
+{% endblock %}

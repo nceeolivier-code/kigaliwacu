@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }} News | KigaliWacu{% endblock %}
+{% block meta_description %}{{ category.description|default:"Latest news from KigaliWacu Newsroom." }}{% endblock %}
+{% block og_title %}{{ category.name }} News | KigaliWacu{% endblock %}
+{% block content %}
+<div class="section-heading compact">
+  <span class="eyebrow">NEWS CATEGORY</span>
+  <h1>{{ category.name }}</h1>
+  {% if category.description %}<p>{{ category.description }}</p>{% endif %}
+</div>
+<div class="article-grid category-grid">
+  {% for article in page_obj %}{% include "partials/article_card.html" with show_category=False %}{% empty %}<p class="muted">No articles in this category yet.</p>{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="section-heading">
+  <span class="eyebrow">THE DAILY BRIEFING</span>
+  <h1>News that matters.</h1>
+  <p>Reporting from Rwanda, across Africa and around the world.</p>
+</div>
+
+{% if featured %}
+<section class="hero-grid" aria-label="Top story">
+  <a class="hero-image" href="{{ featured.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% if featured.image %}<img src="{{ featured.image.url }}" alt="">{% else %}<div class="image-placeholder">KIGALIWACU</div>{% endif %}
+    <span class="image-label">TOP STORY</span>
+  </a>
+  <div class="hero-copy">
+    <a class="category-label" href="{{ featured.category.get_absolute_url }}">{{ featured.category.name }}</a>
+    <h2><a href="{{ featured.get_absolute_url }}">{{ featured.title }}</a></h2>
+    <p>{{ featured.summary }}</p>
+    <div class="byline">By {{ featured.author_name }} · <time datetime="{{ featured.published_at|date:'c' }}">{{ featured.published_at|date:"d M Y" }}</time> · {{ featured.reading_minutes }} min read</div>
+    <a class="read-link" href="{{ featured.get_absolute_url }}">Read full story →</a>
+  </div>
+</section>
+{% else %}
+<div class="empty-state">
+  <h2>Your newsroom starts here.</h2>
+  <p>Sign in to the editorial dashboard and publish your first article.</p>
+  <a class="button" href="{% url 'admin:index' %}">Open editorial dashboard</a>
+</div>
+{% endif %}
+
+<div class="content-layout">
+  <section class="primary-column" aria-labelledby="latest-heading">
+    <div class="section-title"><h2 id="latest-heading">Latest news</h2><span>Fresh updates</span></div>
+    <div class="article-grid">
+      {% for article in latest %}{% include "partials/article_card.html" %}{% empty %}<p class="muted">More stories coming soon.</p>{% endfor %}
+    </div>
+  </section>
+
+  <aside class="sidebar" aria-labelledby="popular-heading">
+    <div class="section-title"><h2 id="popular-heading">Most read</h2></div>
+    {% for article in popular %}
+      <a class="popular-item" href="{{ article.get_absolute_url }}">
+        <span class="popular-number">{{ forloop.counter|stringformat:"02d" }}</span>
+        <span><strong>{{ article.title }}</strong><small>{{ article.views }} read{{ article.views|pluralize }}</small></span>
+      </a>
+    {% empty %}
+      <p class="muted">Popular stories will appear here.</p>
+    {% endfor %}
+    {% if user.is_staff %}
+      <div class="admin-note">
+        <strong>Signed in as an editor</strong>
+        <p>Manage stories, images and categories from the newsroom dashboard.</p>
+        <a href="{% url 'admin:index' %}">Open dashboard →</a>
+      </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
