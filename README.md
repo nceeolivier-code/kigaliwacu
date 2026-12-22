@@ -1,7 +1,7 @@
 # KigaliWacu Newsroom
 
 A responsive Django digital newspaper for Rwanda and beyond: a public news site
-for readers and an editorial dashboard for journalists.
+for readers and an editorial dashboard for journalists by Ndacyayisenga Olivier.
 
 ## Features
 
@@ -102,7 +102,7 @@ See [`.env.example`](.env.example) for the full list with explanations.
 
 ## Deploying
 
-On any host (Render, Railway, PythonAnywhere, a VPS):
+On any host (Render, Railway, PythonAnywhere, a VPS) me @nceeolivier-code used Pythonanywhere it up to you:
 
 1. Set the environment variables above, with `DEBUG=False`.
 2. Build:
@@ -151,4 +151,4 @@ git push -u origin main
 This is a solid foundation, not a finished newsroom. Before launch, also set up:
 database backups, email delivery for the newsletter (sending newsletters isn't
 built in yet; subscribers are collected in the dashboard), monitoring, and your
-editorial and corrections policies.
+editorial and corrections policies by Ndacyayisenga Olivier.
