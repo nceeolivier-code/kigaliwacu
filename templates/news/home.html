@@ -15,6 +15,7 @@
   <div class="hero-copy">
     <a class="category-label" href="{{ featured.category.get_absolute_url }}">{{ featured.category.name }}</a>
     <h2><a href="{{ featured.get_absolute_url }}">{{ featured.title }}</a></h2>
+    {% include "partials/deadline.html" with article=featured %}
     <p>{{ featured.summary }}</p>
     <div class="byline">By {{ featured.author_name }} · <time datetime="{{ featured.published_at|date:'c' }}">{{ featured.published_at|date:"d M Y" }}</time> · {{ featured.reading_minutes }} min read</div>
     <a class="read-link" href="{{ featured.get_absolute_url }}">Read full story →</a>

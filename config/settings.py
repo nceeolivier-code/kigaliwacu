@@ -128,6 +128,9 @@ MAX_IMAGE_UPLOAD_MB = int(os.getenv("MAX_IMAGE_UPLOAD_MB", "5"))
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 
+# Invitation link shown on every public page; set it to empty to hide it.
+WHATSAPP_GROUP_URL = os.getenv("WHATSAPP_GROUP_URL", "https://chat.whatsapp.com/FnEs4AFj1OZGiF6kWEpHay")
+
 ARTICLES_PER_PAGE = int(os.getenv("ARTICLES_PER_PAGE", "12"))
 # Newsletter sign-ups allowed per IP address per hour.
 NEWSLETTER_RATE_LIMIT = int(os.getenv("NEWSLETTER_RATE_LIMIT", "5"))

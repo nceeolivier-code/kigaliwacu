@@ -6,6 +6,7 @@ for readers and an editorial dashboard for journalists.
 ## Features
 
 **For readers**
+- Days left until the deadline on stories that name one, and a WhatsApp group link
 - Homepage with a top story, latest news and a "Most read" ranking
 - Article pages with reading time, related stories and share buttons (WhatsApp, X, Facebook, copy link)
 - Category pages and search, both paginated
@@ -13,6 +14,8 @@ for readers and an editorial dashboard for journalists.
 - Works on phones, tablets and desktops; keyboard- and screen-reader-friendly
 
 **For editors** (Django admin at `/admin/`)
+- Dashboard home: key figures, most read stories, deadlines coming up, and live stories that need attention
+  (deadlines are read from titles and summaries, e.g. "Deadline: 31 December 2026")
 - Write articles with an image, caption, category, SEO title and description
 - Draft, publish or **schedule** a story by setting a future publish time
 - Feature a story as the homepage top story
@@ -25,7 +28,7 @@ for readers and an editorial dashboard for journalists.
   production, CSRF protection, safe redirects, image type and size checks,
   rate-limited newsletter sign-ups
 - Reads counted once per visitor, so refreshing doesn't inflate "Most read"
-- 43 automated tests
+- 54 automated tests
 
 ## Tech
 
@@ -94,6 +97,7 @@ See [`.env.example`](.env.example) for the full list with explanations.
 | `CSRF_TRUSTED_ORIGINS` | Your full HTTPS address, e.g. `https://kigaliwacu.example.com` |
 | `SITE_URL` | Public address, used in share links and SEO tags |
 | `DATABASE_URL` | PostgreSQL address; empty means SQLite |
+| `WHATSAPP_GROUP_URL` | WhatsApp group invitation link; empty hides it |
 | `SERVE_MEDIA` | Let Django serve uploaded images (see "Uploaded images" below) |
 
 ## Deploying

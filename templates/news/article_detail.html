@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load story_format %}
 {% block title %}{{ article.seo_title|default:article.title }} | KigaliWacu{% endblock %}
 {% block meta_description %}{{ article.seo_description|default:article.summary }}{% endblock %}
 {% block og_type %}article{% endblock %}
@@ -15,6 +16,7 @@
     <a class="back-link" href="{{ article.category.get_absolute_url }}">← More in {{ article.category.name }}</a>
     <a class="category-label" href="{{ article.category.get_absolute_url }}">{{ article.category.name }}</a>
     <h1>{{ article.title }}</h1>
+    {% include "partials/deadline.html" with show_date=True %}
     <p class="story-summary">{{ article.summary }}</p>
     <div class="story-meta">
       By <strong>{{ article.author_name }}</strong> ·
@@ -27,7 +29,7 @@
         {% if article.image_caption %}<figcaption>{{ article.image_caption }}</figcaption>{% endif %}
       </figure>
     {% endif %}
-    <div class="story-body">{{ article.body|linebreaks }}</div>
+    <div class="story-body">{{ article.body|story_body }}</div>
     <div class="share-row">
       <strong>Share this story</strong>
       {% with share_url=SITE_URL|add:article.get_absolute_url %}

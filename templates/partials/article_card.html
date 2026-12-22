@@ -5,6 +5,7 @@
   <div class="card-content">
     {% if show_category|default_if_none:True %}<span class="category-label">{{ article.category.name }}</span>{% endif %}
     <h3><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h3>
+    {% include "partials/deadline.html" %}
     <p>{{ article.summary|truncatechars:140 }}</p>
     <small><time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:"d M Y" }}</time> · {{ article.reading_minutes }} min read</small>
   </div>

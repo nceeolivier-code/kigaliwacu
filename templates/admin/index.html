@@ -1,0 +1,150 @@
+{% extends "admin/index.html" %}
+{% load editorial_dashboard %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  @media (min-width: 1025px) { .dashboard #content { width: auto; max-width: 1280px; } }
+  .kw-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+  .kw-actions a { padding: 9px 14px; border: 1px solid var(--border-color); border-radius: 6px; color: var(--body-fg); }
+  .kw-actions a:hover { background: var(--darkened-bg); }
+  .kw-actions a.kw-main { border-color: #c62828; background: #c62828; color: #fff; font-weight: 600; }
+  .kw-actions a.kw-main:hover { background: #a92020; }
+  .kw-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kw-tile, .kw-panel { border: 1px solid var(--hairline-color); border-radius: 8px; background: var(--body-bg); }
+  .kw-tile { display: block; padding: 14px 16px; }
+  a.kw-tile:hover { border-color: var(--body-quiet-color); }
+  .kw-tile span { display: block; color: var(--body-quiet-color); }
+  .kw-tile strong { display: block; margin: 2px 0; color: var(--body-loud-color); font-size: 1.75rem; line-height: 1.2; font-weight: 600; }
+  .kw-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px; margin-bottom: 24px; }
+  .kw-panel { min-width: 0; padding: 16px; }
+  .kw-wide { grid-column: 1 / -1; }
+  #content .kw-panel h2 { margin: 0 0 2px; color: var(--body-loud-color); font-size: 1rem; font-weight: 600; }
+  .kw-panel > p { margin: 0 0 12px; color: var(--body-quiet-color); }
+  .kw-panel ul, .kw-panel li { margin: 0; padding: 0; list-style: none; }
+  .kw-panel li { padding: 8px 0; border-top: 1px solid var(--hairline-color); }
+  .kw-row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .kw-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
+  .kw-row > :last-child { flex: none; color: var(--body-quiet-color); font-variant-numeric: tabular-nums; }
+  .kw-row > .kw-soon, .kw-tag { color: var(--kw-warn) !important; font-weight: 600; }
+  .kw-meter { height: 8px; margin-top: 6px; }
+  .kw-meter i { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--kw-bar); }
+  .kw-chart { display: flex; height: 130px; margin-top: 24px; border-bottom: 1px solid var(--border-color); }
+  .kw-day { position: relative; display: flex; flex: 1; align-items: flex-end; justify-content: center; outline-offset: -2px; }
+  .kw-day:hover, .kw-day:focus { background: var(--darkened-bg); }
+  .kw-day i { width: min(24px, calc(100% - 2px)); border-radius: 4px 4px 0 0; background: var(--kw-bar); }
+  .kw-tip { position: absolute; z-index: 1; bottom: 100%; left: 50%; display: none; padding: 4px 8px; transform: translateX(-50%); border-radius: 4px; background: #17202b; color: #fff; white-space: nowrap; }
+  .kw-day:hover .kw-tip, .kw-day:focus .kw-tip { display: block; }
+  .kw-day:first-child .kw-tip { left: 0; transform: none; }
+  .kw-day:last-child .kw-tip { right: 0; left: auto; transform: none; }
+  .kw-axis { display: flex; justify-content: space-between; margin-top: 4px; color: var(--body-quiet-color); }
+  .kw-heading { margin: 0 0 10px; font-size: 1rem; font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% editorial_dashboard as dash %}
+<div id="content-main">
+  <div class="kw-actions">
+    {% if dash.can_add %}<a class="kw-main" href="{% url 'admin:news_article_add' %}">Write a story</a>{% endif %}
+    {% if dash.articles %}<a href="{% url 'admin:news_article_changelist' %}">All stories</a>{% endif %}
+    <a href="{% url 'home' %}" target="_blank" rel="noopener">Open the website ↗</a>
+  </div>
+
+  {% if dash.articles or dash.subscribers %}
+  <div class="kw-tiles">
+    {% with a=dash.articles %}{% if a %}
+    <a class="kw-tile" href="{% url 'admin:news_article_changelist' %}?status__exact=published"><span>Live stories</span><strong>{{ a.live }}</strong><span>{{ a.published_this_week }} in the last 7 days</span></a>
+    <div class="kw-tile"><span>Total reads</span><strong>{{ a.reads }}</strong><span>{{ a.average_reads }} per story on average</span></div>
+    <a class="kw-tile" href="{% url 'admin:news_article_changelist' %}?status__exact=draft"><span>Drafts</span><strong>{{ a.drafts }}</strong><span>{{ a.scheduled }} scheduled</span></a>
+    {% endif %}{% endwith %}
+    {% if dash.subscribers %}
+    <a class="kw-tile" href="{% url 'admin:news_newslettersubscriber_changelist' %}?is_active__exact=1"><span>Newsletter subscribers</span><strong>{{ dash.subscribers.active }}</strong><span>{{ dash.subscribers.new }} new in the last 7 days</span></a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% with a=dash.articles %}{% if a %}
+  <div class="kw-panels">
+    {% if dash.needs_attention %}
+    <section class="kw-panel kw-wide">
+      <h2>Needs attention</h2>
+      <p>Live stories and menu sections worth a second look.</p>
+      <ul>
+        {% for row in a.expired|slice:":5" %}
+        <li class="kw-row"><span><span class="kw-tag">Deadline passed</span> · <a href="{% url 'admin:news_article_change' row.article.pk %}">{{ row.article.title }}</a></span><span>{{ row.deadline|date:"j M Y" }}</span></li>
+        {% endfor %}
+        {% if a.expired|length > 5 %}<li>{{ a.expired|length }} live stories in total have a deadline that has passed.</li>{% endif %}
+        {% for article in a.extra_featured|slice:":3" %}
+        <li><span class="kw-tag">Featured but not shown</span> · <a href="{% url 'admin:news_article_change' article.pk %}">{{ article.title }}</a>. The homepage shows only the newest featured story.</li>
+        {% endfor %}
+        {% for article in a.no_image|slice:":3" %}
+        <li><span class="kw-tag">No image</span> · <a href="{% url 'admin:news_article_change' article.pk %}">{{ article.title }}</a></li>
+        {% endfor %}
+        {% if a.no_image|length > 3 %}<li>{{ a.no_image|length }} live stories in total have no image.</li>{% endif %}
+        {% if dash.categories.empty %}
+        <li><span class="kw-tag">Empty menu sections</span> · {% for row in dash.categories.empty %}<a href="{% url 'admin:news_category_change' row.pk %}">{{ row.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</li>
+        {% endif %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <section class="kw-panel">
+      <h2>Deadlines coming up</h2>
+      <p>Live stories closing in the next 14 days.</p>
+      <ul>
+        {% for row in a.closing|slice:":6" %}
+        <li class="kw-row"><a href="{% url 'admin:news_article_change' row.article.pk %}">{{ row.article.title }}</a><span{% if row.days_left <= 3 %} class="kw-soon"{% endif %}>{% if row.days_left == 0 %}Today{% elif row.days_left == 1 %}Tomorrow{% else %}{{ row.days_left }} days{% endif %}</span></li>
+        {% empty %}<li>None. Dates are read from titles and summaries, such as “Deadline: 31 December 2026”.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="kw-panel">
+      <h2>Drafts and scheduled</h2>
+      <p>Most recently edited first.</p>
+      <ul>
+        {% for article in a.in_progress %}
+        <li class="kw-row"><a href="{% url 'admin:news_article_change' article.pk %}">{{ article.title }}</a>{% if article.status == "draft" %}<span class="kw-status">Draft</span>{% else %}<span class="kw-status">{{ article.published_at|date:"j M, H:i" }}</span>{% endif %}</li>
+        {% empty %}<li>Nothing waiting. Every story is live.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="kw-panel">
+      <h2>Most read</h2>
+      <p>All-time reads per story.</p>
+      <ul>
+        {% for row in a.most_read %}
+        <li><div class="kw-row"><a href="{% url 'admin:news_article_change' row.pk %}">{{ row.title }}</a><span>{{ row.views }}</span></div><div class="kw-meter" aria-hidden="true"><i style="width:{{ row.percent }}%"></i></div></li>
+        {% empty %}<li>No reads yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {% if dash.categories.used %}
+    <section class="kw-panel">
+      <h2>Reads by category</h2>
+      <p>All-time reads of live stories.</p>
+      <ul>
+        {% for row in dash.categories.used|slice:":8" %}
+        <li><div class="kw-row"><span>{{ row.name }}</span><span>{{ row.reads }} from {{ row.stories }} stor{{ row.stories|pluralize:"y,ies" }}</span></div><div class="kw-meter" aria-hidden="true"><i style="width:{{ row.percent }}%"></i></div></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <section class="kw-panel kw-wide">
+      <h2>Stories published</h2>
+      <p>{{ a.daily_total }} in the last 14 days. Point at a day for its count.</p>
+      <div class="kw-chart">
+        {% for row in a.daily %}<div class="kw-day" tabindex="0" role="img" aria-label="{{ row.day|date:'j F' }}: {{ row.total }}"><span class="kw-tip">{{ row.day|date:"D j M" }}: {{ row.total }}</span>{% if row.total %}<i style="height:{{ row.percent }}%"></i>{% endif %}</div>{% endfor %}
+      </div>
+      <div class="kw-axis" aria-hidden="true"><span>{{ a.daily.0.day|date:"j M" }}</span><span>Today</span></div>
+    </section>
+  </div>
+  {% endif %}{% endwith %}
+
+  <h2 class="kw-heading">Manage</h2>
+  {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+</div>
+{% endblock %}

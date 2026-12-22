@@ -8,4 +8,5 @@ def site(request):
         "nav_categories": Category.objects.all(),
         "SITE_NAME": settings.SITE_NAME,
         "SITE_URL": settings.SITE_URL,
+        "WHATSAPP_GROUP_URL": settings.WHATSAPP_GROUP_URL,
     }

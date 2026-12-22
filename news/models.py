@@ -8,6 +8,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 
+from .deadlines import find_deadline
+
 
 def unique_slug(model, value, instance_pk=None, max_length=200, fallback="item"):
     """Slugify ``value`` and add -2, -3... until no other row uses it."""
@@ -108,6 +110,17 @@ class Article(models.Model):
     @property
     def is_live(self):
         return self.status == self.Status.PUBLISHED and self.published_at is not None and self.published_at <= timezone.now()
+
+    @property
+    def deadline(self):
+        """The date in "Deadline: 31 December 2026" in the title or summary, or None."""
+        return find_deadline(self.title, self.summary)
+
+    @property
+    def days_left(self):
+        """Days until the deadline: 0 on the last day, negative once it has passed."""
+        deadline = self.deadline
+        return None if deadline is None else (deadline - timezone.localdate()).days
 
     @property
     def reading_minutes(self):

@@ -35,7 +35,7 @@ def make_draft(modeladmin, request, queryset):
 
 @admin.register(Article)
 class ArticleAdmin(admin.ModelAdmin):
-    list_display = ("title", "category", "author", "status", "visibility", "is_featured", "published_at", "views")
+    list_display = ("title", "category", "author", "visibility", "is_featured", "published_at", "views")
     list_filter = ("status", "category", "is_featured", "published_at")
     search_fields = ("title", "summary", "body")
     prepopulated_fields = {"slug": ("title",)}
@@ -53,13 +53,15 @@ class ArticleAdmin(admin.ModelAdmin):
         ("Statistics", {"fields": ("views", "created_at", "updated_at"), "classes": ("collapse",)}),
     )
 
-    @admin.display(description="Visible to readers")
+    @admin.display(description="Status", ordering="status")
     def visibility(self, obj):
         if obj.status != Article.Status.PUBLISHED:
-            return "Draft"
-        if obj.published_at and obj.published_at > timezone.now():
-            return "Scheduled"
-        return "Live"
+            label = "Draft"
+        elif obj.published_at and obj.published_at > timezone.now():
+            label = "Scheduled"
+        else:
+            label = "Live"
+        return format_html('<span class="kw-status kw-status-{}">{}</span>', label.lower(), label)
 
     @admin.display(description="Current image")
     def image_preview(self, obj):
@@ -72,6 +74,16 @@ class ArticleAdmin(admin.ModelAdmin):
         if obj.pk and obj.is_live:
             return format_html('<a href="{}" target="_blank" rel="noopener">Open article ↗</a>', obj.get_absolute_url())
         return "Not public yet."
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        field = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "body" and field is not None:
+            field.help_text = (
+                "Separate paragraphs with a blank line. "
+                "To add a link, write [link text](https://example.com). "
+                "Web addresses typed on their own also become clickable."
+            )
+        return field
 
     def get_changeform_initial_data(self, request):
         initial = super().get_changeform_initial_data(request)
